@@ -67,8 +67,6 @@ flowchart LR
 ### 4. BAST 4 - Reminder & Escalation
 *<img width="1545" height="495" alt="Workflow 4" src="https://github.com/user-attachments/assets/a6740671-b8ad-4fc6-9e14-9b5ade59f82c" />*
 
-### 5. Telegram Approval Card & Ledger Status
-*(drag & drop gambar kartu Telegram & Google Sheets ACTIVE di sini)*
 
 ## Status Flow
 
