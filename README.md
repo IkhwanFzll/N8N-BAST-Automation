@@ -163,7 +163,7 @@ Also fill in your template/folder IDs, `LINK_UPLOAD_FORM`, `TELEGRAM_CHAT_ID_IT`
 
 ### 8. Publish Workflows (In Order)
 
-- [BAST 1 - Send BAST](BAST_1_Send_BAST.json)
+- [BAST 1 - Send BAST](BAST 1 - Kirim BAST.json)
 - [BAST 2 - Receive Proof](BAST_2_Receive_Proof.json)
 - [BAST 3 - Telegram Review](BAST_3_Telegram_Review.json)
 - [BAST 4 - Reminder & Escalation](BAST_4_Reminder_Escalation.json)
