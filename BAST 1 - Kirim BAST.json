@@ -1,0 +1,1075 @@
+{
+  "name": "BAST 1 - Kirim BAST",
+  "nodes": [
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1kPu0ZZbQIIM5rFBPMjWLEDFcHOBrESCtr3GV9Eom1V4",
+          "mode": "list",
+          "cachedResultName": "BAST_Demo_Database",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1kPu0ZZbQIIM5rFBPMjWLEDFcHOBrESCtr3GV9Eom1V4/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1576216167,
+          "mode": "list",
+          "cachedResultName": "BAST_Ledger",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1kPu0ZZbQIIM5rFBPMjWLEDFcHOBrESCtr3GV9Eom1V4/edit#gid=1576216167"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Status",
+              "lookupValue": "SIAP_SERAH_TERIMA"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        0,
+        -48
+      ],
+      "id": "4afbd1a4-2da5-4067-af1b-d3fb2d9ba0f3",
+      "name": "Baca Ledger",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "XLi4SAhY7CsM38CY",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1kPu0ZZbQIIM5rFBPMjWLEDFcHOBrESCtr3GV9Eom1V4",
+          "mode": "list",
+          "cachedResultName": "BAST_Demo_Database",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1kPu0ZZbQIIM5rFBPMjWLEDFcHOBrESCtr3GV9Eom1V4/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 198059576,
+          "mode": "list",
+          "cachedResultName": "Config",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1kPu0ZZbQIIM5rFBPMjWLEDFcHOBrESCtr3GV9Eom1V4/edit#gid=198059576"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        192,
+        -48
+      ],
+      "id": "b3fd61fc-1042-4201-aa8f-e61a3b638477",
+      "name": "Baca Config",
+      "executeOnce": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "XLi4SAhY7CsM38CY",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const cfg = {};\nfor (const c of $input.all()) {\n  if (c.json.Key) cfg[c.json.Key] = c.json.Value;\n}\nconst rows = $('Baca Ledger').all();\nconst now = $now.setZone('Asia/Jakarta');\nconst bulan = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];\nconst tanggal = `${now.day} ${bulan[now.month - 1]} ${now.year}`;\nconst stamp = now.toFormat('yyyyLLdd');\nconst out = [];\n\nfor (const item of rows) {\n  const r = item.json;\n  const alasan = [];\n  if (!r.Asset_Tag) alasan.push('Asset_Tag kosong');\n  if (!r.Nama_User) alasan.push('Nama_User kosong');\n  if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(r.Email_User || '')) alasan.push('Email_User tidak valid');\n  if (r.Waktu_Kirim) alasan.push('Sudah pernah dikirim');\n\n  const chars = 'abcdefghijklmnopqrstuvwxyz0123456789';\n  let token = '';\n  for (let i = 0; i < 24; i++) token += chars[Math.floor(Math.random() * chars.length)];\n\n  const idBast = `BAST-${r.Asset_Tag}-${stamp}`;\n  const link = `${cfg.LINK_UPLOAD_FORM}?token=${token}`;\n\n  const html = `\n<div style=\"font-family:Arial,sans-serif;font-size:14px;color:#222;line-height:1.6;max-width:600px\">\n  <p>Yth. ${r.Nama_User},</p>\n  <p>Aset berikut telah diserahkan kepada Anda. Mohon segera menandatangani Berita Acara Serah Terima (BAST) yang terlampir pada email ini.</p>\n  <table style=\"border-collapse:collapse;font-size:14px\">\n    <tr><td style=\"padding:4px 12px 4px 0\"><b>Nomor BAST</b></td><td>${idBast}</td></tr>\n    <tr><td style=\"padding:4px 12px 4px 0\"><b>Aset</b></td><td>${r.Nama_Aset}</td></tr>\n    <tr><td style=\"padding:4px 12px 4px 0\"><b>Asset Tag</b></td><td>${r.Asset_Tag}</td></tr>\n    <tr><td style=\"padding:4px 12px 4px 0\"><b>Serial Number</b></td><td>${r.Serial_Number}</td></tr>\n  </table>\n  <p><b>Langkah:</b></p>\n  <ol>\n    <li>Unduh PDF terlampir, lalu tanda tangani (digital, atau cetak lalu pindai).</li>\n    <li>Unggah file yang sudah ditandatangani melalui tombol di bawah.</li>\n  </ol>\n  <p><a href=\"${link}\" style=\"background:#1F4E79;color:#fff;padding:10px 18px;text-decoration:none;border-radius:4px\">Unggah BAST Bertanda Tangan</a></p>\n  <p style=\"font-size:12px;color:#666\">Mohon selesaikan dalam 2x24 jam. Jika muncul halaman peringatan ngrok, klik <i>Visit Site</i>; itu normal.</p>\n  <p>Terima kasih,<br>${cfg.NAMA_IT_PETUGAS}<br>IT Support</p>\n</div>`;\n\n  out.push({ json: {\n    valid: alasan.length === 0,\n    alasan: alasan.join('; '),\n    ID_BAST: idBast,\n    TOKEN: token,\n    TANGGAL: tanggal,\n    WAKTU_SEKARANG: now.toFormat('yyyy-LL-dd HH:mm:ss'),\n    NAMA_PERUSAHAAN: cfg.NAMA_PERUSAHAAN,\n    NAMA_IT: cfg.NAMA_IT_PETUGAS,\n    EMAIL_IT: cfg.EMAIL_IT,\n    TEMPLATE_DOC_ID: cfg.TEMPLATE_DOC_ID,\n    FOLDER_ID_PDF_AWAL: cfg.FOLDER_ID_PDF_AWAL,\n    NAMA_USER: r.Nama_User,\n    EMAIL_USER: r.Email_User,\n    EMAIL_ATASAN: r.Email_Atasan,\n    DEPARTEMEN: r.Departemen,\n    NAMA_ASET: r.Nama_Aset,\n    ASSET_TAG: r.Asset_Tag,\n    SERIAL_NUMBER: r.Serial_Number,\n    KELENGKAPAN: r.Kelengkapan,\n    EMAIL_SUBJECT: `Konfirmasi Serah Terima Aset [${idBast}] - ${r.Nama_Aset}`,\n    EMAIL_HTML: html,\n  }});\n}\nreturn out;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        384,
+        -48
+      ],
+      "id": "e9faa848-82cb-4eba-8b5e-cd9f1e71e380",
+      "name": "Siapkan Data"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentURL": "={{ $json.id }}",
+        "actionsUi": {
+          "actionFields": [
+            {
+              "action": "replaceAll",
+              "text": "[[ID_BAST]]",
+              "replaceText": "={{ $('Siapkan Data').item.json.ID_BAST }}"
+            },
+            {
+              "action": "replaceAll",
+              "text": "[[TANGGAL]]",
+              "replaceText": "={{ $('Siapkan Data').item.json.TANGGAL }}"
+            },
+            {
+              "action": "replaceAll",
+              "text": "[[NAMA_PERUSAHAAN]]",
+              "replaceText": "={{ $('Siapkan Data').item.json.NAMA_PERUSAHAAN }}"
+            },
+            {
+              "action": "replaceAll",
+              "text": "[[NAMA_IT]]",
+              "replaceText": "={{ $('Siapkan Data').item.json.NAMA_IT }}"
+            },
+            {
+              "action": "replaceAll",
+              "text": "[[NAMA_USER]]",
+              "replaceText": "={{ $('Siapkan Data').item.json.NAMA_USER }}"
+            },
+            {
+              "action": "replaceAll",
+              "text": "[[EMAIL_USER]]",
+              "replaceText": "=\t{{ $('Siapkan Data').item.json.EMAIL_USER }}"
+            },
+            {
+              "action": "replaceAll",
+              "text": "[[DEPARTEMEN]]",
+              "replaceText": "={{ $('Siapkan Data').item.json.DEPARTEMEN }}"
+            },
+            {
+              "action": "replaceAll",
+              "text": "[[NAMA_ASET]]",
+              "replaceText": "={{ $('Siapkan Data').item.json.NAMA_ASET }}"
+            },
+            {
+              "action": "replaceAll",
+              "text": "[[ASSET_TAG]]",
+              "replaceText": "={{ $('Siapkan Data').item.json.ASSET_TAG }}"
+            },
+            {
+              "action": "replaceAll",
+              "text": "[[SERIAL_NUMBER]]",
+              "replaceText": "={{ $('Siapkan Data').item.json.SERIAL_NUMBER }}"
+            },
+            {
+              "action": "replaceAll",
+              "text": "[[KELENGKAPAN]]",
+              "replaceText": "={{ $('Siapkan Data').item.json.KELENGKAPAN }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.googleDocs",
+      "typeVersion": 2,
+      "position": [
+        1264,
+        -144
+      ],
+      "id": "6533d03f-4c3a-4993-a5a4-7492d995ba47",
+      "name": "Isi Template",
+      "credentials": {
+        "googleDocsOAuth2Api": {
+          "id": "479L160cOEAAxm5i",
+          "name": "Google Docs account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $('Copy File').item.json.id }}",
+          "mode": "id"
+        },
+        "options": {
+          "googleFileConversion": {
+            "conversion": {
+              "docsToFormat": "application/pdf"
+            }
+          },
+          "fileName": "={{ $('Siapkan Data').item.json.ID_BAST }}.pdf"
+        }
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        1488,
+        -144
+      ],
+      "id": "893df7df-96db-4454-9b87-7740a40cee05",
+      "name": "Unduh PDF",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "0SNyiBClBS3zXZ6w",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "copy",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $('Siapkan Data').item.json.TEMPLATE_DOC_ID }}",
+          "mode": "id"
+        },
+        "name": "={{ $('Siapkan Data').item.json.ID_BAST }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        1040,
+        -144
+      ],
+      "id": "445774c1-7d07-4432-ab57-a043599d2493",
+      "name": "Copy File",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "0SNyiBClBS3zXZ6w",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 3
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -208,
+        -48
+      ],
+      "id": "676198fa-73ce-4b04-8f13-6b48baf03f2b",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Siapkan Data').item.json.EMAIL_USER }}",
+        "subject": "={{ $('Siapkan Data').item.json.EMAIL_SUBJECT }}",
+        "message": "={{ $('Siapkan Data').item.json.EMAIL_HTML }}",
+        "options": {
+          "appendAttribution": false,
+          "attachmentsUi": {
+            "attachmentsBinary": [
+              {}
+            ]
+          },
+          "senderName": "IT Support"
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        816,
+        96
+      ],
+      "id": "653f24cf-92b3-42b0-8f6f-74ea0f7ae3e3",
+      "name": "Kirim Email",
+      "webhookId": "4d2d0fdc-1e9d-4073-a67d-7ff7ec515f9d",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "0TvQsBKOZ1iVvHcj",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1kPu0ZZbQIIM5rFBPMjWLEDFcHOBrESCtr3GV9Eom1V4",
+          "mode": "list",
+          "cachedResultName": "BAST_Demo_Database",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1kPu0ZZbQIIM5rFBPMjWLEDFcHOBrESCtr3GV9Eom1V4/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1576216167,
+          "mode": "list",
+          "cachedResultName": "BAST_Ledger",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1kPu0ZZbQIIM5rFBPMjWLEDFcHOBrESCtr3GV9Eom1V4/edit#gid=1576216167"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Asset_Tag": "={{ $('Siapkan Data').item.json.ASSET_TAG }}",
+            "Status": "MENUNGGU_TTD",
+            "Waktu_Kirim": "={{ $('Siapkan Data').item.json.WAKTU_SEKARANG }}",
+            "Link_PDF": "=https://docs.google.com/document/d/{{ $('Copy File').item.json.id }}/edit"
+          },
+          "matchingColumns": [
+            "Asset_Tag"
+          ],
+          "schema": [
+            {
+              "id": "ID_BAST",
+              "displayName": "ID_BAST",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Asset_Tag",
+              "displayName": "Asset_Tag",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Nama_Aset",
+              "displayName": "Nama_Aset",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Serial_Number",
+              "displayName": "Serial_Number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Kelengkapan",
+              "displayName": "Kelengkapan",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Nama_User",
+              "displayName": "Nama_User",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Email_User",
+              "displayName": "Email_User",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Departemen",
+              "displayName": "Departemen",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Email_Atasan",
+              "displayName": "Email_Atasan",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Created_By",
+              "displayName": "Created_By",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Created_At",
+              "displayName": "Created_At",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Waktu_Kirim",
+              "displayName": "Waktu_Kirim",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Last_Reminder_At",
+              "displayName": "Last_Reminder_At",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Jumlah_Reminder",
+              "displayName": "Jumlah_Reminder",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Token",
+              "displayName": "Token",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Link_PDF",
+              "displayName": "Link_PDF",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Link_Arsip",
+              "displayName": "Link_Arsip",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Verified_By",
+              "displayName": "Verified_By",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Verified_At",
+              "displayName": "Verified_At",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Reject_Reason",
+              "displayName": "Reject_Reason",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1040,
+        96
+      ],
+      "id": "b8dc49ef-d6fb-422e-807e-a0deeb398366",
+      "name": "Update Status",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "XLi4SAhY7CsM38CY",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1kPu0ZZbQIIM5rFBPMjWLEDFcHOBrESCtr3GV9Eom1V4",
+          "mode": "list",
+          "cachedResultName": "BAST_Demo_Database",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1kPu0ZZbQIIM5rFBPMjWLEDFcHOBrESCtr3GV9Eom1V4/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1043236168,
+          "mode": "list",
+          "cachedResultName": "Audit_Log",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1kPu0ZZbQIIM5rFBPMjWLEDFcHOBrESCtr3GV9Eom1V4/edit#gid=1043236168"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Timestamp": "={{ $('Siapkan Data').item.json.WAKTU_SEKARANG }}",
+            "ID_BAST": "={{ $('Siapkan Data').item.json.ID_BAST }}",
+            "Event": "BAST_SENT",
+            "Actor": "n8n",
+            "Status_Lama": "SIAP_SERAH_TERIMA",
+            "Status_Baru": "MENUNGGU_TTD",
+            "Detail": "=Email terkirim ke {{ $('Siapkan Data').item.json.EMAIL_USER }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Timestamp",
+              "displayName": "Timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "ID_BAST",
+              "displayName": "ID_BAST",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Event",
+              "displayName": "Event",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Actor",
+              "displayName": "Actor",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Status_Lama",
+              "displayName": "Status_Lama",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Status_Baru",
+              "displayName": "Status_Baru",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Detail",
+              "displayName": "Detail",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1264,
+        96
+      ],
+      "id": "63604c6c-976f-4068-9f36-c8065b8a625d",
+      "name": "Catat Audit",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "XLi4SAhY7CsM38CY",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "5d6f0ad2-331b-4dc9-b07e-bfd217d68ad2",
+              "leftValue": "={{ $json.valid }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        592,
+        -48
+      ],
+      "id": "d0de9481-33cf-4359-9dc8-f487baddff3e",
+      "name": "Valid? If"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1kPu0ZZbQIIM5rFBPMjWLEDFcHOBrESCtr3GV9Eom1V4",
+          "mode": "list",
+          "cachedResultName": "BAST_Demo_Database",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1kPu0ZZbQIIM5rFBPMjWLEDFcHOBrESCtr3GV9Eom1V4/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1576216167,
+          "mode": "list",
+          "cachedResultName": "BAST_Ledger",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1kPu0ZZbQIIM5rFBPMjWLEDFcHOBrESCtr3GV9Eom1V4/edit#gid=1576216167"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Asset_Tag": "={{ $json.ASSET_TAG }}",
+            "ID_BAST": "={{ $json.ID_BAST }}",
+            "Status": "PROCESSING",
+            "Created_At": "={{ $json.WAKTU_SEKARANG }}",
+            "Token": "={{ $json.TOKEN }}",
+            "Jumlah_Reminder": "0"
+          },
+          "matchingColumns": [
+            "Asset_Tag"
+          ],
+          "schema": [
+            {
+              "id": "ID_BAST",
+              "displayName": "ID_BAST",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Asset_Tag",
+              "displayName": "Asset_Tag",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Nama_Aset",
+              "displayName": "Nama_Aset",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Serial_Number",
+              "displayName": "Serial_Number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Kelengkapan",
+              "displayName": "Kelengkapan",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Nama_User",
+              "displayName": "Nama_User",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Email_User",
+              "displayName": "Email_User",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Departemen",
+              "displayName": "Departemen",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Email_Atasan",
+              "displayName": "Email_Atasan",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Created_By",
+              "displayName": "Created_By",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Created_At",
+              "displayName": "Created_At",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Waktu_Kirim",
+              "displayName": "Waktu_Kirim",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Last_Reminder_At",
+              "displayName": "Last_Reminder_At",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Jumlah_Reminder",
+              "displayName": "Jumlah_Reminder",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Token",
+              "displayName": "Token",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Link_PDF",
+              "displayName": "Link_PDF",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Link_Arsip",
+              "displayName": "Link_Arsip",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Verified_By",
+              "displayName": "Verified_By",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Verified_At",
+              "displayName": "Verified_At",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Reject_Reason",
+              "displayName": "Reject_Reason",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        816,
+        -144
+      ],
+      "id": "02e04cc5-04e2-4b86-b14d-09ee280d6384",
+      "name": "Kunci Baris",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "XLi4SAhY7CsM38CY",
+          "name": "Google Sheets account 2"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Baca Ledger": {
+      "main": [
+        [
+          {
+            "node": "Baca Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Baca Config": {
+      "main": [
+        [
+          {
+            "node": "Siapkan Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Siapkan Data": {
+      "main": [
+        [
+          {
+            "node": "Valid? If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Isi Template": {
+      "main": [
+        [
+          {
+            "node": "Unduh PDF",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Copy File": {
+      "main": [
+        [
+          {
+            "node": "Isi Template",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Unduh PDF": {
+      "main": [
+        [
+          {
+            "node": "Kirim Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Baca Ledger",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Kirim Email": {
+      "main": [
+        [
+          {
+            "node": "Update Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Status": {
+      "main": [
+        [
+          {
+            "node": "Catat Audit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Valid? If": {
+      "main": [
+        [
+          {
+            "node": "Kunci Baris",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Kunci Baris": {
+      "main": [
+        [
+          {
+            "node": "Copy File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "timezone": "Asia/Jakarta",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false,
+    "errorWorkflow": "S1nqIBiwzOPyNH39"
+  },
+  "versionId": "5577be6b-8d4a-424a-bee2-45543f576665",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "704ece5f6a84377ef88256cb6a7b068e989ffacb5c6341edf6d0f9d9d2450b44"
+  },
+  "nodeGroups": [],
+  "id": "CKKrnZLL8dqqb1XZ",
+  "tags": []
+}
