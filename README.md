@@ -53,6 +53,22 @@ flowchart LR
 | 4 | **BAST 4 - Reminder & Escalation** | Runs periodically during working hours to remind users and escalate overdue handovers to managers (CC user) and IT Telegram. |
 | 5 | **BAST 5 - Error Handler** | Sends a Telegram alert whenever any workflow fails. |
 
+## Screenshots
+
+### 1. BAST 1 - Send BAST
+*(drag & drop gambar Workflow 1 di sini)*
+
+### 2. BAST 2 - Receive Proof
+*(drag & drop gambar Workflow 2 di sini)*
+
+### 3. BAST 3 - Telegram Review
+*(drag & drop gambar Workflow 3 di sini)*
+
+### 4. BAST 4 - Reminder & Escalation
+*(drag & drop gambar Workflow 4 di sini)*
+
+### 5. Telegram Approval Card & Ledger Status
+*(drag & drop gambar kartu Telegram & Google Sheets ACTIVE di sini)*
 
 ## Status Flow
 
