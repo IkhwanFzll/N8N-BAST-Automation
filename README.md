@@ -56,16 +56,16 @@ flowchart LR
 ## Screenshots
 
 ### 1. BAST 1 - Send BAST
-*(drag & drop gambar Workflow 1 di sini)*
+*<img width="1547" height="467" alt="Workflow 1 " src="https://github.com/user-attachments/assets/81e84c6f-d88a-4beb-8500-ea9d402cd0bc" />*
 
 ### 2. BAST 2 - Receive Proof
-*(drag & drop gambar Workflow 2 di sini)*
+*<img width="1520" height="517" alt="Workflow 2" src="https://github.com/user-attachments/assets/b01d5046-3e87-40a2-aed7-c6512ea05483" />*
 
 ### 3. BAST 3 - Telegram Review
-*(drag & drop gambar Workflow 3 di sini)*
+*<img width="1491" height="532" alt="Workflow 3" src="https://github.com/user-attachments/assets/2542577c-b20c-4d1e-b1af-427dd5afcf35" />*
 
 ### 4. BAST 4 - Reminder & Escalation
-*(drag & drop gambar Workflow 4 di sini)*
+*<img width="1545" height="495" alt="Workflow 4" src="https://github.com/user-attachments/assets/a6740671-b8ad-4fc6-9e14-9b5ade59f82c" />*
 
 ### 5. Telegram Approval Card & Ledger Status
 *(drag & drop gambar kartu Telegram & Google Sheets ACTIVE di sini)*
