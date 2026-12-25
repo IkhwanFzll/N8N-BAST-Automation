@@ -4,11 +4,13 @@
 
 This project automates **IT Asset Handover (Berita Acara Serah Terima / BAST)** using **n8n**, **Google Sheets**, **Google Docs/Drive**, **Gmail**, and **Telegram**. IT only needs to change one status in a spreadsheet—PDF generation, emails, signed uploads, Telegram approvals, and reminders run automatically.
 
+
 ## Problems Solved
 
 - Manual handovers take too much time (filling forms, emailing, chasing signatures, and tracking files one by one).
 - Hard to track who has signed and who has not.
 - No clean audit trail showing who approved a handover and when.
+
 
 ## How It Works
 
@@ -19,6 +21,7 @@ This project automates **IT Asset Handover (Berita Acara Serah Terima / BAST)** 
 5. **Approve**: Status changes to `ACTIVE` and the user receives a confirmation email. **Reject**: Status changes to `REVISI` and the user receives a new upload link.
 6. If the user does not respond, the system sends **reminders**, then **escalates** to their manager and IT Telegram.
 7. All key events are logged in `Audit_Log`. If any workflow fails, Telegram sends an instant alert.
+
 
 ## Architecture
 
@@ -82,6 +85,7 @@ stateDiagram-v2
 | Approvals & Alerts | Telegram Bot |
 | Public Tunnel | ngrok (free static domain) |
 
+
 ## Google Sheets Structure
 
 Use [`assets/BAST_Demo_Database.xlsx`](assets/BAST_Demo_Database.xlsx) (includes headers, status dropdowns, and 3 sample rows). Keep tab and column names **exact**, as n8n nodes reference them directly.
@@ -107,6 +111,7 @@ Key settings in `Config`:
 | `JAM_KERJA_MULAI`, `JAM_KERJA_SELESAI`, `HARI_KERJA_SAJA` | Working hours and weekday filter for reminders |
 
 Column descriptions are available in [`docs/data-model.md`](docs/data-model.md).
+
 
 ## Setup
 
