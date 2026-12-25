@@ -163,13 +163,12 @@ Also fill in your template/folder IDs, `LINK_UPLOAD_FORM`, `TELEGRAM_CHAT_ID_IT`
 
 ### 8. Publish Workflows (In Order)
 
-1. **Workflow 5** (Error Handler) — must be published first to appear in Error Workflow settings.
-2. **Workflow 3** (Telegram Review).
-3. **Workflow 2** (Receive Proof).
-4. **Workflow 1** (Send BAST) — sends live emails immediately for any row marked `SIAP_SERAH_TERIMA`.
-5. **Workflow 4** (Reminder & Escalation).
+- [BAST 1 - Send BAST](BAST_1_Send_BAST.json)
+- [BAST 2 - Receive Proof](BAST_2_Receive_Proof.json)
+- [BAST 3 - Telegram Review](BAST_3_Telegram_Review.json)
+- [BAST 4 - Reminder & Escalation](BAST_4_Reminder_Escalation.json)
+- [BAST 5 - Error Handler](BAST_5_Error_Handler.json)
 
-Avoid clicking *Execute workflow* in the editor on Workflows 2 and 3 after publishing to prevent webhook conflicts.
 
 ## Quick Test
 
